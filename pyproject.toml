@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "alm"
+version = "0.1.0"
+description = "A 50M-parameter English LLM built from scratch, trained, quantized and run on CPU"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.3",
+    "tokenizers>=0.19,<1",
+    "pydantic-settings>=2.2",
+    "numpy>=1.26",
+    "datasets>=2.14",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+# Modal is only needed to launch cloud runs, not for local dev/train/eval, so
+# it lives in an optional group to keep the core install lean.
+deploy = [
+    "modal>=0.64",
+]
+# Export: ALM checkpoint -> HF Llama -> GGUF (transformers is the
+# reference implementation for the logit-parity gate; gguf writes the file).
+export = [
+    "transformers>=4.44",
+    "safetensors>=0.4",
+    "sentencepiece>=0.2",
+    "gguf>=0.10",
+]
+# Local demo: FastAPI server + in-process GGUF inference with logprobs.
+demo = [
+    "fastapi>=0.110",
+    "uvicorn[standard]>=0.29",
+    "llama-cpp-python>=0.3",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
